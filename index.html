@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exercises &mdash; Clase 22 &middot; Grupo 4</title>
+<style>
+  @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap");
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --navy:#1a2744;--navy-mid:#243460;--gold:#c8922a;
+    --ink:#1c1c1e;--ink-2:#3a3a3c;--ink-3:#6e6e73;--rule:#d4d4d8;
+    --bg:#f7f6f2;--white:#fff;--green:#1a6640;--green-lt:#e6f4ec;
+    --red:#8b1a1a;--red-lt:#faeaea;
+  }
+  body{font-family:"Inter",sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;padding:0 0 4rem}
+
+  .exam-header{background:var(--navy);color:#fff;padding:1.75rem 2rem 1.5rem;position:relative}
+  .exam-header::after{content:"";position:absolute;bottom:0;left:0;right:0;height:4px;background:var(--gold)}
+  .hinner{max-width:820px;margin:0 auto;display:grid;grid-template-columns:1fr auto;align-items:start;gap:1.5rem}
+  .etag{font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:.5rem}
+  .etitle{font-family:"Crimson Pro",Georgia,serif;font-size:clamp(1.3rem,3vw,1.8rem);font-weight:600;line-height:1.2;margin-bottom:.3rem}
+  .esub{font-size:.8rem;color:rgba(255,255,255,.5);margin-bottom:1rem}
+  .meta-row{display:flex;flex-wrap:wrap;gap:.5rem}
+  .mpill{font-size:.7rem;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);border-radius:3px;padding:.2rem .65rem;color:rgba(255,255,255,.65)}
+  .hcode{text-align:right}
+  .code-box{border:2px solid rgba(255,255,255,.25);padding:.5rem .9rem;text-align:center}
+  .code-top{font-size:.65rem;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.45);margin-bottom:.25rem}
+  .code-val{font-family:"Crimson Pro",serif;font-size:1.35rem;font-weight:600;color:var(--gold);letter-spacing:.04em}
+  .code-year{font-size:.65rem;color:rgba(255,255,255,.35);margin-top:.2rem}
+
+  .prog-wrap{max-width:820px;margin:1.2rem auto 0;padding:0 2rem}
+  .prog-top{display:flex;justify-content:space-between;font-size:.7rem;color:var(--ink-3);margin-bottom:.3rem}
+  .prog-track{height:4px;background:var(--rule);border-radius:2px;overflow:hidden}
+  .prog-fill{height:100%;background:var(--gold);border-radius:2px;transition:width .4s ease}
+
+  .dots{max-width:820px;margin:.9rem auto 0;padding:0 2rem;display:flex;gap:.4rem}
+  .dot{width:32px;height:32px;border-radius:50%;border:2px solid var(--rule);background:var(--white);font-size:.68rem;font-weight:600;color:var(--ink-3);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s;flex-shrink:0}
+  .dot.active{border-color:var(--navy);background:var(--navy);color:#fff}
+  .dot.ok{border-color:var(--green);background:var(--green-lt);color:var(--green)}
+  .dot.fail{border-color:var(--red);background:var(--red-lt);color:var(--red)}
+
+  .main{max-width:820px;margin:1.5rem auto 0;padding:0 2rem}
+  .qcard{background:var(--white);border:1px solid var(--rule);border-radius:8px;overflow:hidden;display:none}
+  .qcard.active{display:block}
+
+  .situation{background:#f0f3fa;border-left:4px solid var(--navy);border-radius:0 6px 6px 0;padding:1rem 1.1rem;margin:1.2rem 1.5rem 0;font-size:.875rem;line-height:1.72;color:var(--ink-2)}
+  .situation-label{font-size:.67rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--navy);margin-bottom:.55rem}
+  .situation p{margin-bottom:.5rem}
+  .situation p:last-child{margin-bottom:0}
+  .situation ul{margin:.35rem 0 .35rem 1.1rem}
+  .situation ul li{margin-bottom:.35rem}
+  .situation em{font-style:italic;color:var(--ink)}
+  .situation strong{font-weight:600;color:var(--ink)}
+
+  .qhead{padding:1.3rem 1.5rem .85rem}
+  .qnum{font-size:.72rem;font-weight:600;color:var(--ink-3);margin-bottom:.45rem;letter-spacing:.03em}
+  .qstem{font-family:"Crimson Pro",Georgia,serif;font-size:1.07rem;line-height:1.65;color:var(--ink)}
+  .qstem strong{font-weight:600}
+  .qstem em{font-style:italic}
+
+  .qbody{padding:.85rem 1.5rem 1.3rem}
+  .opt{display:flex;align-items:flex-start;gap:.7rem;padding:.65rem .85rem;border:1.5px solid var(--rule);border-radius:5px;margin-bottom:.45rem;cursor:pointer;transition:border-color .15s,background .15s;user-select:none;width:100%;text-align:left;background:var(--white);font-family:"Inter",sans-serif}
+  .opt:last-of-type{margin-bottom:0}
+  .opt:hover:not(.locked){border-color:#7b9de8;background:#f0f3fa}
+  .opt.sel{border-color:var(--navy);background:#edf0f9}
+  .opt.cor{border-color:var(--green);background:var(--green-lt)}
+  .opt.wrg{border-color:var(--red);background:var(--red-lt)}
+  .opt.locked{cursor:default}
+  .obadge{flex-shrink:0;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--rule);font-size:.7rem;font-weight:700;color:var(--ink-3);display:flex;align-items:center;justify-content:center;margin-top:.1rem;transition:all .15s}
+  .opt.sel .obadge{border-color:var(--navy);color:var(--navy)}
+  .opt.cor .obadge{border-color:var(--green);color:var(--green)}
+  .opt.wrg .obadge{border-color:var(--red);color:var(--red)}
+  .otext{font-size:.875rem;line-height:1.6;color:var(--ink-2);padding-top:.05rem}
+  .opt.cor .otext{color:var(--green);font-weight:500}
+  .opt.wrg .otext{color:var(--red)}
+
+  .acts{display:flex;align-items:center;gap:.7rem;margin-top:1rem;flex-wrap:wrap}
+  .bcheck{padding:.55rem 1.35rem;background:var(--navy);color:#fff;font-size:.8rem;font-weight:500;border:none;border-radius:4px;cursor:pointer;transition:background .15s,opacity .15s;font-family:"Inter",sans-serif}
+  .bcheck:disabled{opacity:.3;cursor:not-allowed}
+  .bcheck:hover:not(:disabled){background:var(--navy-mid)}
+  .bnext{padding:.55rem 1.35rem;background:var(--gold);color:#fff;font-size:.8rem;font-weight:500;border:none;border-radius:4px;cursor:pointer;display:none;font-family:"Inter",sans-serif;transition:background .15s}
+  .bnext:hover{background:#b07a20}
+  .rbadge{font-size:.74rem;font-weight:600;padding:.28rem .65rem;border-radius:3px;display:none}
+  .rbadge.ok{display:inline-block;background:var(--green-lt);color:var(--green)}
+  .rbadge.fail{display:inline-block;background:var(--red-lt);color:var(--red)}
+
+  .exp{display:none;margin-top:1rem;padding:.9rem 1rem .95rem;background:var(--bg);border-left:3px solid var(--gold);border-radius:0 4px 4px 0}
+  .exp.vis{display:block}
+  .explbl{font-size:.67rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--gold);margin-bottom:.38rem}
+  .exptext{font-size:.855rem;line-height:1.7;color:var(--ink-2)}
+  .exptext strong{color:var(--ink);font-weight:600}
+  .exptext em{font-style:italic}
+
+  .final{display:none;background:var(--navy);color:#fff;border-radius:8px;padding:2.25rem 2rem;text-align:center;margin-top:1.5rem}
+  .final.vis{display:block}
+  .fscore{font-family:"Crimson Pro",serif;font-size:3.2rem;font-weight:600;color:var(--gold);line-height:1}
+  .flbl{font-size:.84rem;color:rgba(255,255,255,.5);margin:.3rem 0 1.2rem}
+  .fmsg{font-size:.82rem;color:rgba(255,255,255,.42);margin-bottom:1.5rem;max-width:400px;margin-left:auto;margin-right:auto}
+  .fgrid{display:flex;justify-content:center;gap:2rem;margin-bottom:1.5rem}
+  .fstat-n{font-size:1.8rem;font-weight:600}
+  .fstat-n.g{color:#6ee7a0}
+  .fstat-n.r{color:#f87171}
+  .fstat-l{font-size:.7rem;color:rgba(255,255,255,.35);margin-top:.15rem}
+  .breset{padding:.6rem 1.5rem;background:transparent;color:#fff;font-size:.8rem;font-weight:500;border:1.5px solid rgba(255,255,255,.28);border-radius:4px;cursor:pointer;font-family:"Inter",sans-serif;transition:background .15s}
+  .breset:hover{background:rgba(255,255,255,.08)}
+
+  .navgroup{max-width:820px;margin:1.5rem auto 0;padding:0 2rem;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+  .navlink{font-size:.78rem;color:var(--ink-3);text-decoration:none;border:1px solid var(--rule);border-radius:4px;padding:.5rem 1rem;background:var(--white);transition:border-color .15s,color .15s}
+  .navlink:hover{border-color:var(--navy);color:var(--navy)}
+  .navlink.disabled{visibility:hidden}
+
+  @media(max-width:540px){
+    .hinner{grid-template-columns:1fr}
+    .hcode{display:none}
+    .main,.prog-wrap,.dots,.navgroup{padding:0 1rem}
+    .qhead,.qbody{padding-left:1rem;padding-right:1rem}
+    .situation{margin-left:1rem;margin-right:1rem}
+  }
+</style>
+</head>
+<body>
+
+<header class="exam-header">
+  <div class="hinner">
+    <div>
+      <p class="etag">EBR Secundaria &middot; &Aacute;rea: Ingl&eacute;s como Lengua Extranjera</p>
+      <h1 class="etitle">Exercises &mdash; Grupo 4</h1>
+      <p class="esub">Post-reading Strategies &mdash; Reading Comprehension &middot; Clase 22 &middot; Nombramiento y Ascenso Docente</p>
+      <div class="meta-row">
+        <span class="mpill">5 questions</span>
+        <span class="mpill">Read carefully before answering</span>
+        <span class="mpill">Grupo 4 de 4</span>
+      </div>
+    </div>
+    <div class="hcode">
+      <div class="code-box">
+        <div class="code-top">Clase</div>
+        <div class="code-val">22</div>
+        <div class="code-year">Reading</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="prog-wrap">
+  <div class="prog-top">
+    <span id="plbl">Question 1 of 5</span>
+    <span id="ppct">20%</span>
+  </div>
+  <div class="prog-track"><div class="prog-fill" id="pfill" style="width:20%"></div></div>
+</div>
+
+<div class="dots">
+  <div class="dot active" id="d1">1</div>
+  <div class="dot" id="d2">2</div>
+  <div class="dot" id="d3">3</div>
+  <div class="dot" id="d4">4</div>
+  <div class="dot" id="d5">5</div>
+</div>
+
+<main class="main">
+
+<!-- Q1 -->
+<div class="qcard active" id="q1">
+  <div class="situation">
+    <div class="situation-label">Read the following situation and answer the question below</div>
+    <p><strong>After reading a text about "The Solar System," Rosario plans the following closing sequence:</strong></p>
+    <ul>
+      <li>She retrieves the KWL chart students filled in before reading.</li>
+      <li>She asks students to complete the third column with the information they learned.</li>
+      <li>She invites some students to share what they wrote with the class.</li>
+    </ul>
+  </div>
+  <div class="qhead">
+    <p class="qnum">Question 1 &middot; Post-reading: cuadro SQA / KWL (columna 3)</p>
+    <p class="qstem">Which column of the graphic organizer are the students completing?</p>
+  </div>
+  <div class="qbody">
+    <button class="opt" onclick="sel(this,'q1','A')"><span class="obadge">a</span><span class="otext">What I Know.</span></button>
+    <button class="opt" onclick="sel(this,'q1','B')"><span class="obadge">b</span><span class="otext">What I Learned.</span></button>
+    <button class="opt" onclick="sel(this,'q1','C')"><span class="obadge">c</span><span class="otext">What I Want to know.</span></button>
+    <div class="acts">
+      <button class="bcheck" id="q1-btn" disabled onclick="chk('q1','B',1)">Check answer</button>
+      <span class="rbadge" id="q1-rb"></span>
+      <button class="bnext" id="q1-nx" onclick="goTo(2)">Next &rarr;</button>
+    </div>
+    <div class="exp" id="q1-exp">
+      <p class="explbl">Correct answer: b &mdash; Justificaci&oacute;n</p>
+      <p class="exptext"><strong>La respuesta correcta es B porque la tercera columna del cuadro SQA/KWL corresponde a 'What I Learned' (Qué aprendí), que se completa en la fase Post-reading para promover la metacognición del proceso lector.</strong> La opción A no aplica porque 'What I Know' es la primera columna, que se completa antes de leer, en la fase Pre-reading. La opción C tampoco aplica porque 'What I Want to know' es la segunda columna, también trabajada antes de la lectura y no después de ella.</p>
+    </div>
+  </div>
+</div>
+
+<!-- Q2 -->
+<div class="qcard" id="q2">
+  <div class="situation">
+    <div class="situation-label">Read the following situation and answer the question below</div>
+    <p><strong>After reading a short story, Beatriz plans the following sequence:</strong></p>
+    <ul>
+      <li>She asks students to write a brief summary of the story using their own words.</li>
+      <li>She reminds them not to copy sentences directly from the original text.</li>
+      <li>She asks them to organize their summary in a concept map.</li>
+    </ul>
+  </div>
+  <div class="qhead">
+    <p class="qnum">Question 2 &middot; Post-reading: parafraseo y resumen</p>
+    <p class="qstem">What Post-reading activity is Beatriz developing?</p>
+  </div>
+  <div class="qbody">
+    <button class="opt" onclick="sel(this,'q2','A')"><span class="obadge">a</span><span class="otext">Summarizing and paraphrasing.</span></button>
+    <button class="opt" onclick="sel(this,'q2','B')"><span class="obadge">b</span><span class="otext">Guided prediction.</span></button>
+    <button class="opt" onclick="sel(this,'q2','C')"><span class="obadge">c</span><span class="otext">Pre-teaching of vocabulary.</span></button>
+    <div class="acts">
+      <button class="bcheck" id="q2-btn" disabled onclick="chk('q2','A',2)">Check answer</button>
+      <span class="rbadge" id="q2-rb"></span>
+      <button class="bnext" id="q2-nx" onclick="goTo(3)">Next &rarr;</button>
+    </div>
+    <div class="exp" id="q2-exp">
+      <p class="explbl">Correct answer: a &mdash; Justificaci&oacute;n</p>
+      <p class="exptext"><strong>La respuesta correcta es A porque redactar un resumen con las propias palabras del estudiante, sin copiar oraciones del texto original, y organizarlo en un mapa conceptual, es exactamente el Summarizing/Paraphrasing propio del Post-reading.</strong> La opción B no aplica porque la predicción guiada se realiza antes de leer el texto, en la fase Pre-reading, no después de haberlo leído. La opción C tampoco aplica porque el pre-teaching de vocabulario también corresponde a la fase Pre-reading, y en el caso descrito los estudiantes ya finalizaron la lectura del cuento.</p>
+    </div>
+  </div>
+</div>
+
+<!-- Q3 -->
+<div class="qcard" id="q3">
+  <div class="situation">
+    <div class="situation-label">Read the following situation and answer the question below</div>
+    <p><strong>After reading a text about the environmental impact of a factory, Teodoro plans the following sequence:</strong></p>
+    <ul>
+      <li>He divides the class into groups.</li>
+      <li>He assigns each group a role: citizens, business owners, or authorities.</li>
+      <li>He asks each group to defend a position on whether the factory should be shut down.</li>
+    </ul>
+  </div>
+  <div class="qhead">
+    <p class="qnum">Question 3 &middot; Post-reading: debate / juego de roles</p>
+    <p class="qstem">What Post-reading purpose does this activity fulfill?</p>
+  </div>
+  <div class="qbody">
+    <button class="opt" onclick="sel(this,'q3','A')"><span class="obadge">a</span><span class="otext">Activate prior knowledge before reading.</span></button>
+    <button class="opt" onclick="sel(this,'q3','B')"><span class="obadge">b</span><span class="otext">Practice scanning for specific information.</span></button>
+    <button class="opt" onclick="sel(this,'q3','C')"><span class="obadge">c</span><span class="otext">Move literal comprehension toward critical comprehension through debate.</span></button>
+    <div class="acts">
+      <button class="bcheck" id="q3-btn" disabled onclick="chk('q3','C',3)">Check answer</button>
+      <span class="rbadge" id="q3-rb"></span>
+      <button class="bnext" id="q3-nx" onclick="goTo(4)">Next &rarr;</button>
+    </div>
+    <div class="exp" id="q3-exp">
+      <p class="explbl">Correct answer: c &mdash; Justificaci&oacute;n</p>
+      <p class="exptext"><strong>La respuesta correcta es C porque el debate o juego de roles basado en la postura del autor conecta la lectura con habilidades productivas (speaking) y lleva al estudiante desde la comprensión literal hacia niveles de comprensión crítica, propósito central del Post-reading.</strong> La opción A no aplica porque activar el conocimiento previo es una tarea propia de la fase Pre-reading, y en este caso los estudiantes ya leyeron el texto antes del debate. La opción B tampoco aplica porque el Scanning es una estrategia de localización de información puntual durante la lectura (While-reading), no una actividad de discusión crítica posterior a ella.</p>
+    </div>
+  </div>
+</div>
+
+<!-- Q4 -->
+<div class="qcard" id="q4">
+  <div class="situation">
+    <div class="situation-label">Read the following situation and answer the question below</div>
+    <p><strong>After reading a story with an open ending, Silvana plans the following sequence:</strong></p>
+    <ul>
+      <li>She asks students to review the information from the text.</li>
+      <li>She asks them to write an alternative ending with a real communicative purpose.</li>
+      <li>She invites some students to share their new endings with the class.</li>
+    </ul>
+  </div>
+  <div class="qhead">
+    <p class="qnum">Question 4 &middot; Post-reading: Reading-to-Writing</p>
+    <p class="qstem">What kind of transfer task is Silvana applying?</p>
+  </div>
+  <div class="qbody">
+    <button class="opt" onclick="sel(this,'q4','A')"><span class="obadge">a</span><span class="otext">Pre-teaching of vocabulary.</span></button>
+    <button class="opt" onclick="sel(this,'q4','B')"><span class="obadge">b</span><span class="otext">Reading-to-Writing.</span></button>
+    <button class="opt" onclick="sel(this,'q4','C')"><span class="obadge">c</span><span class="otext">Scanning for information.</span></button>
+    <div class="acts">
+      <button class="bcheck" id="q4-btn" disabled onclick="chk('q4','B',4)">Check answer</button>
+      <span class="rbadge" id="q4-rb"></span>
+      <button class="bnext" id="q4-nx" onclick="goTo(5)">Next &rarr;</button>
+    </div>
+    <div class="exp" id="q4-exp">
+      <p class="explbl">Correct answer: b &mdash; Justificaci&oacute;n</p>
+      <p class="exptext"><strong>La respuesta correcta es B porque utilizar la información adquirida en la lectura para producir un texto nuevo con un propósito comunicativo real, como un final alternativo, corresponde exactamente a las tareas de transferencia Reading-to-Writing propias del Post-reading.</strong> La opción A no aplica porque el pre-teaching de vocabulario se realiza antes de la lectura, en la fase Pre-reading, y no como tarea de cierre. La opción C tampoco aplica porque el Scanning es una estrategia de comprensión lectora que se aplica durante la lectura del texto (While-reading), no una tarea de producción escrita posterior.</p>
+    </div>
+  </div>
+</div>
+
+<!-- Q5 -->
+<div class="qcard" id="q5">
+  <div class="situation">
+    <div class="situation-label">Read the following situation and answer the question below</div>
+    <p><strong>Marcelo plans a reading lesson on "Endangered Animals" with the following sequence:</strong></p>
+    <p><strong>Stage 1:</strong></p>
+    <ul>
+      <li>He shows pictures of endangered animals.</li>
+      <li>He asks what students already know about the topic and writes their ideas on the board.</li>
+    </ul>
+    <p><strong>Stage 2:</strong></p>
+    <ul>
+      <li>Students read the text silently.</li>
+      <li>They answer scanning questions about specific data (species names, population figures).</li>
+    </ul>
+    <p><strong>Stage 3:</strong></p>
+    <ul>
+      <li>Students write a letter addressed to an authority proposing conservation measures, using the information they read.</li>
+    </ul>
+  </div>
+  <div class="qhead">
+    <p class="qnum">Question 5 &middot; Caso integrador: las tres etapas</p>
+    <p class="qstem">Which stage of the sequence corresponds to the Post-reading phase?</p>
+  </div>
+  <div class="qbody">
+    <button class="opt" onclick="sel(this,'q5','A')"><span class="obadge">a</span><span class="otext">Stage 3.</span></button>
+    <button class="opt" onclick="sel(this,'q5','B')"><span class="obadge">b</span><span class="otext">Stage 1.</span></button>
+    <button class="opt" onclick="sel(this,'q5','C')"><span class="obadge">c</span><span class="otext">Stage 2.</span></button>
+    <div class="acts">
+      <button class="bcheck" id="q5-btn" disabled onclick="chk('q5','A',5)">Check answer</button>
+      <span class="rbadge" id="q5-rb"></span>
+      <button class="bnext" id="q5-nx" onclick="showFinal()">See results &rarr;</button>
+    </div>
+    <div class="exp" id="q5-exp">
+      <p class="explbl">Correct answer: a &mdash; Justificaci&oacute;n</p>
+      <p class="exptext"><strong>La respuesta correcta es A porque la Etapa 3 lleva a los estudiantes hacia la producción escrita (Reading-to-Writing) utilizando la información leída, lo cual corresponde exactamente a la fase Post-reading.</strong> La opción B no aplica porque la Etapa 1 activa el conocimiento previo mediante imágenes y preguntas, lo cual es una actividad típica de Pre-reading, no de Post-reading. La opción C tampoco aplica porque la Etapa 2 corresponde a la interacción directa con el texto mediante preguntas de Scanning, propia de la fase While-reading, y no de la fase posterior a la lectura.</p>
+    </div>
+  </div>
+</div>
+
+<!-- FINAL -->
+<div class="final" id="final">
+  <div class="fscore" id="fscore">&mdash; / 5</div>
+  <div class="flbl">Final result &middot; Grupo 4 &middot; Questions 1&ndash;5</div>
+  <div class="fmsg" id="fmsg"></div>
+  <div class="fgrid">
+    <div><div class="fstat-n g" id="fok">0</div><div class="fstat-l">Correct</div></div>
+    <div><div class="fstat-n r" id="ferr">0</div><div class="fstat-l">Incorrect</div></div>
+  </div>
+  <button class="breset" onclick="resetAll()">Try again</button>
+</div>
+
+</main>
+
+<div class="navgroup">
+  <a class="navlink" href="Ejercicios_Grupo_3.html">&larr; Grupo 3</a>
+  <span class="navlink disabled">&rarr;</span>
+</div>
+
+<script>
+const ans={};
+const cor={q1:"B",q2:"A",q3:"C",q4:"B",q5:"A"};
+
+function sel(el,qid,letter){
+  const c=document.getElementById(qid);
+  if(c.classList.contains("locked"))return;
+  c.querySelectorAll(".opt").forEach(o=>o.classList.remove("sel"));
+  el.classList.add("sel");
+  ans[qid]=letter;
+  document.getElementById(qid+"-btn").disabled=false;
+}
+
+function chk(qid,correct,n){
+  const c=document.getElementById(qid);
+  if(c.classList.contains("locked"))return;
+  c.classList.add("locked");
+  const ch=ans[qid];
+  const isOk=ch===correct;
+  c.querySelectorAll(".opt").forEach(o=>{
+    o.classList.add("locked");
+    const l=o.querySelector(".obadge").textContent.trim().toUpperCase();
+    if(l===correct) o.classList.add("cor");
+    else if(l===ch&&!isOk) o.classList.add("wrg");
+  });
+  const rb=document.getElementById(qid+"-rb");
+  document.getElementById(qid+"-btn").style.display="none";
+  rb.textContent=isOk?"\u2713 Correct":"\u2717 Incorrect";
+  rb.className="rbadge "+(isOk?"ok":"fail");
+  document.getElementById(qid+"-exp").classList.add("vis");
+  document.getElementById(qid+"-nx").style.display="inline-block";
+  document.getElementById("d"+n).className="dot "+(isOk?"ok":"fail");
+}
+
+function goTo(n){
+  document.querySelectorAll(".qcard").forEach(c=>c.classList.remove("active"));
+  document.getElementById("q"+n).classList.add("active");
+  document.querySelectorAll(".dot").forEach((d,i)=>{
+    if(!d.classList.contains("ok")&&!d.classList.contains("fail"))
+      d.className="dot"+(i===n-1?" active":"");
+  });
+  const pct=Math.round(n/5*100);
+  document.getElementById("pfill").style.width=pct+"%";
+  document.getElementById("plbl").textContent="Question "+n+" of 5";
+  document.getElementById("ppct").textContent=pct+"%";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function showFinal(){
+  document.querySelectorAll(".qcard").forEach(c=>c.classList.remove("active"));
+  document.getElementById("pfill").style.width="100%";
+  document.getElementById("plbl").textContent="Completed";
+  document.getElementById("ppct").textContent="100%";
+  let s=0;
+  Object.keys(cor).forEach(k=>{if(ans[k]===cor[k])s++;});
+  const e=5-s,pct=Math.round(s/5*100);
+  document.getElementById("fscore").textContent=s+" / 5";
+  document.getElementById("fok").textContent=s;
+  document.getElementById("ferr").textContent=e;
+  const msgs=["Debes repasar los conceptos de esta unidad antes del examen.","Buen intento. Refuerza los conceptos donde tuviste errores.","Muy buen resultado. Repasa las preguntas que fallaste.","¡Puntaje perfecto! Dominas estas preguntas."];
+  document.getElementById("fmsg").textContent=msgs[pct===100?3:pct>=80?2:pct>=60?1:0];
+  document.getElementById("final").classList.add("vis");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function resetAll(){
+  Object.keys(ans).forEach(k=>delete ans[k]);
+  for(let i=1;i<=5;i++){
+    const c=document.getElementById("q"+i);
+    c.classList.remove("locked","active");
+    c.querySelectorAll(".opt").forEach(o=>o.classList.remove("sel","cor","wrg","locked"));
+    const btn=c.querySelector(".bcheck");btn.disabled=true;btn.style.display="";
+    const rb=c.querySelector(".rbadge");rb.className="rbadge";rb.textContent="";
+    c.querySelector(".exp").classList.remove("vis");
+    c.querySelector(".bnext").style.display="none";
+  }
+  document.getElementById("q1").classList.add("active");
+  document.querySelectorAll(".dot").forEach((d,i)=>{d.className="dot"+(i===0?" active":"");});
+  document.getElementById("final").classList.remove("vis");
+  document.getElementById("pfill").style.width="20%";
+  document.getElementById("plbl").textContent="Question 1 of 5";
+  document.getElementById("ppct").textContent="20%";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+</script>
+</body>
+</html>
